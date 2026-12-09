@@ -90,7 +90,7 @@ Request:
 }
 ```
 
-The `custom_code` parameter is optional. If provided, it must be 3-20 alphanumeric characters. If omitted, a random 6-character code is generated.
+For a new URL, `custom_code` is optional. A custom code must contain 3–20 alphanumeric characters. If you omit it, the API generates a random 6-character code. Submitting an original URL with an active short link returns that link, even if the request specifies a different `custom_code`.
 
 Response:
 ```json
@@ -99,9 +99,18 @@ Response:
 }
 ```
 
+| HTTP status | Response |
+| --- | --- |
+| `200 OK` | Returns the new or existing `short_url`. |
+| `400 Bad Request` | The request is malformed, the URL is invalid, or a custom code for a new link has an invalid format. |
+| `409 Conflict` | The custom code requested for a new link is already in use. |
+| `500 Internal Server Error` | Redis could not check custom code availability or save the link. |
+
+Error responses include an `error` string.
+
 ### GET /g/:shortCode
 
-Redirects to original URL.
+Redirects to the original URL with `302 Found`. If the short code is missing or the link has expired, the endpoint returns `404 Not Found`.
 
 Example:
 ```
@@ -110,7 +119,7 @@ http://localhost:8080/g/AbC123
 
 ### GET /api/stats/:shortCode
 
-Returns how many times the short URL was clicked.
+Returns the click count with `200 OK`. The `clicks` field is a string and defaults to `"0"` when no count is available.
 
 Response:
 ```json
